@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <title>Timer</title>
+    <style>
+      :root {
+        --degrees: 0deg;
+      }
+
+      .bg-conic {
+        background: conic-gradient(
+          transparent 0deg,
+          transparent var(--degrees),
+          #22d3ee var(--degrees), /* cyan */
+          #22c55e 360deg /* green */
+        );
+      }
+
+      .hand {
+        transform-origin: bottom center;
+        transform: rotate(var(--degrees));
+      }
+    </style>
+  </head>
+
+  <body class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 flex justify-center items-center min-h-screen">
+    <div class="bg-gray-900 p-16 rounded-2xl shadow-xl w-full max-w-sm">
+      <h1 class="text-4xl text-center text-white font-bold">Timer</h1>
+
+      <!-- Circle -->
+      <div
+        id="conic"
+        class="bg-conic flex items-center justify-center w-60 h-60 mx-auto my-10 rounded-full relative"
+      >
+        <p id="timer" class="text-blue-200 relative text-5xl z-10 font-mono">00:00</p>
+
+        <!-- Inner circle -->
+        <div
+          class="w-[calc(100%-4px)] aspect-square bg-gray-800 rounded-full absolute inset-[2px]"
+        ></div>
+
+        <!-- Hand -->
+        <div class="hand h-1/2 absolute top-0">
+          <span
+            class="w-2 h-2 bg-white rounded-full absolute -top-1 -left-1"
+          ></span>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex justify-center gap-6">
+        <button
+          id="reset"
+          class="flex justify-center items-center w-10 h-10 bg-pink-400 rounded-full hover:bg-pink-500 transition"
+        >
+          <i class="fas fa-refresh"></i>
+        </button>
+
+        <button
+          id="play"
+          class="flex justify-center items-center w-10 h-10 bg-green-400 rounded-full hover:bg-green-500 transition group"
+        >
+          <i class="fas fa-play"></i>
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const resetBtn = document.querySelector('#reset');
+      const playBtn = document.querySelector('#play');
+      const timerEl = document.querySelector('#timer');
+      const root = document.querySelector(':root');
+
+      // Initial setup (5 menit)
+      const totalSeconds = 300;
+      let playing = false;
+      let currentSeconds = totalSeconds;
+      timerEl.innerText = formatTime(totalSeconds);
+
+      const timerInterval = setInterval(run, 1000);
+
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.classList.toggle('play');
+        playBtn.classList.toggle('bg-green-600'); // Toggle warna saat jalan
+        const playIcon = playBtn.querySelector('i');
+        playIcon.classList.toggle('fa-play'); // Toggle play icon
+        playIcon.classList.toggle('fa-pause'); // Toggle pause icon
+      });
+
+      resetBtn.addEventListener('click', resetAll);
+
+      // Run the timer
+      function run() {
+        if (playing) {
+          currentSeconds -= 1;
+          if (currentSeconds <= 0) {
+            clearInterval(timerInterval);
+            resetAll();
+          }
+
+          timerEl.innerText = formatTime(currentSeconds);
+          root.style.setProperty('--degrees', calcDeg());
+        }
+      }
+
+      // Format time
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const newSeconds = seconds % 60;
+
+        return `${minutes.toString().padStart(2, '0')}:${newSeconds
+          .toString()
+          .padStart(2, '0')}`;
+      }
+
+      // Calculate degrees
+      function calcDeg() {
+        return `${360 - (currentSeconds / totalSeconds) * 360}deg`;
+      }
+
+      // Reset
+      function resetAll() {
+        playing = false;
+        playBtn.classList.remove('play');
+        playBtn.classList.remove('bg-green-600');
+        const playIcon = playBtn.querySelector('i');
+        playIcon.classList.remove('fa-pause');
+        playIcon.classList.add('fa-play');
+        currentSeconds = totalSeconds;
+        timerEl.innerText = formatTime(totalSeconds);
+        root.style.setProperty('--degrees', '0deg');
+      }
+    </script>
+  </body>
+</html>
